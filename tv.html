@@ -200,7 +200,7 @@ let D = null, AV = {};
 
 // abgeleitete Kennzahlen: Summe der Interaktionen = Mittelwert(Rate) × Follower × Beiträge
 const enrich = (r) => ({ ...r, rateWoche: r.interaktion != null && r.postsWoche != null ? r.interaktion * r.postsWoche : null, absWoche: r.interaktion != null && r.postsWoche != null ? (r.interaktion / 100) * r.follower * r.postsWoche : null });
-const latest = () => { const s = D.kpis.reduce((m, r) => (r.snapshot > m ? r.snapshot : m), ''); return D.kpis.filter((r) => r.snapshot === s).map(enrich); };
+const latest = () => { const s = {}; D.kpis.forEach((r) => { if (!s[r.netzwerk] || r.snapshot > s[r.netzwerk]) s[r.netzwerk] = r.snapshot; }); return D.kpis.filter((r) => r.snapshot === s[r.netzwerk]).map(enrich); };
 // „Lokale Medien“ (Set Markt): Zeitungen, TV und Portale aus der Region – zählen nicht zu „Alle“ und nicht zum Senderfeld
 const mOnly = (r) => r.sets.every((s) => s === 'Markt');
 const inField = (r) => (st.set === 'Markt' ? r.sets.includes('Markt') : !mOnly(r));
