@@ -54,7 +54,7 @@ def main(dpath, apath, netz, mess, hpath, outp):
     for l in sorted(laeufe, key=lambda l: l['messdatum']):
         for s, pr in l['profile'].items():
             for p in pr['p']:
-                pid, dat, t, i, v, fl = p
+                pid, dat, t, i, v, fl = p[:6]
                 if B <= dat <= E:
                     posts.setdefault(s, {})[pid] = dict(id=pid, datum=dat, typ=TYP.get(t, t), i=i, v=v, hid='H' in fl, f=pr['f'])
     hist = d['history']
@@ -98,7 +98,7 @@ def main(dpath, apath, netz, mess, hpath, outp):
     # Top-Beiträge: nur die in diesem Lauf neu erfassten (aktuelle Woche)
     wk = []
     for s, pr in cur['profile'].items():
-        for pid, dat, t, i, v, fl in pr['p']:
+        for pid, dat, t, i, v, fl, *_ in pr['p']:
             typ = TYP.get(t, t)
             if netz == 'Instagram':
                 url = f"https://www.instagram.com/{'reel' if typ == 'Reel' else 'p'}/{pid}/"
