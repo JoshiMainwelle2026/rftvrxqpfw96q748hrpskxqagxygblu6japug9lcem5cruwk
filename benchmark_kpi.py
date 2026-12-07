@@ -14,7 +14,7 @@ import json, sys, statistics as st
 from datetime import date, timedelta
 
 OF = ['Radio Mainwelle', 'Radio Plassenburg', 'Radio Bamberg', 'Radio Eins', 'Radio Euroherz']
-VOR = ['Hitradio Ö3', 'Radio Hamburg', 'bigFM']
+VOR = ['Hitradio Ö3', 'Radio Hamburg', 'bigFM', 'HIT RADIO FFH', 'Fritz', 'JAM FM', '1LIVE', 'DASDING', '89.0 RTL', 'die neue welle']
 MARKT = ['Nordbayerischer Kurier', 'Bayreuther Tagblatt', 'TV Oberfranken', 'inBayreuth.de', 'bayreuth.liebe']
 TYP = {'R': 'Reel', 'K': 'Karussell', 'B': 'Bild', 'V': 'Video'}
 MAXTAGE = 90
