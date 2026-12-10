@@ -2,15 +2,19 @@
 """Social Benchmark Radio - Kennzahlen aus dem Beitragsarchiv berechnen.
 
 Aufruf:
-  python3 kpi.py data.json archiv.json NETZWERK MESSDATUM hinweis.txt out_data.json
+  python3 kpi.py data.json ARCHIV NETZWERK MESSDATUM hinweis.txt out_data.json
 
-- archiv.json muss den Lauf dieses Messdatums/Netzwerks bereits enthalten.
+- ARCHIV = Ordner mit den Jahresdateien archiv_<netzwerk>_<JJJJ>.json (z. B. "."),
+  seit 10.12.2026 ein Archiv pro Netzwerk und Jahr (Jahr = Jahr des Messdatums).
+  Gelesen werden alle Jahresdateien des Netzwerks (das 90-Tage-Fenster reicht über
+  den Jahreswechsel). Eine einzelne Archivdatei geht weiterhin.
+- Das Archiv muss den Lauf dieses Messdatums/Netzwerks bereits enthalten.
 - Messfenster: Ende = Messdatum - 7 Tage, Beginn = max(erster Archivtag des Netzwerks,
   Ende - 89 Tage). Bis 90 Tage erreicht sind, wächst das Fenster mit jedem Lauf.
 - Ersetzt kpis und posts des Netzwerks, hängt Follower an history an, setzt meta.
   Werte des anderen Netzwerks bleiben unverändert.
 """
-import json, sys, statistics as st
+import glob, json, os, sys, statistics as st
 from datetime import date, timedelta
 
 OF = ['Radio Mainwelle', 'Radio Plassenburg', 'Radio Bamberg', 'Radio Eins', 'Radio Euroherz']
@@ -37,8 +41,16 @@ def prank(vals):
     return out
 
 
+def load_laeufe(apath, netz):
+    if os.path.isfile(apath):
+        return json.load(open(apath))['laeufe']
+    files = sorted(glob.glob(os.path.join(apath, f'archiv_{netz.lower()}_*.json')))
+    if not files: sys.exit(f'Keine Archivdateien archiv_{netz.lower()}_*.json in {apath}')
+    return [l for f in files for l in json.load(open(f))['laeufe']]
+
+
 def main(dpath, apath, netz, mess, hpath, outp):
-    d = json.load(open(dpath)); A = json.load(open(apath))
+    d = json.load(open(dpath)); A = {'laeufe': load_laeufe(apath, netz)}
     md = date.fromisoformat(mess)
     laeufe = [l for l in A['laeufe'] if l['netzwerk'] == netz and l['messdatum'] <= mess]
     cur = [l for l in laeufe if l['messdatum'] == mess]
